@@ -4,21 +4,22 @@
 *{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#10201f;color:#eaf5f2;height:100dvh}
 input,button{font:inherit;border-radius:8px;border:1px solid #2f504b;background:#1b3532;color:inherit;padding:9px 12px}button{cursor:pointer}.go{background:#f2a541;color:#10201f;border:0;font-weight:600}
 #login{max-width:320px;margin:10vh auto;display:grid;gap:10px;padding:16px}
-#app{display:grid;grid-template-columns:220px 1fr;height:100%}[hidden]{display:none!important}
+#app{display:grid;grid-template-columns:68px 200px 1fr;height:100%}[hidden]{display:none!important}
 aside{background:#0b1817;padding:12px;display:flex;flex-direction:column;gap:6px;overflow:auto}aside button{text-align:left}aside .on{background:#f2a541;color:#10201f}
 main{display:flex;flex-direction:column;min-width:0;min-height:0}header,footer{display:flex;gap:8px;padding:10px;flex-wrap:wrap}header b{flex:1}footer input{flex:1;min-width:0}
 #msgs{flex:1;overflow:auto;padding:12px;overflow-wrap:anywhere}.m{margin-bottom:12px}.m small{opacity:.6;margin-left:8px}.m button{padding:0 6px;font-size:12px;margin-left:6px}.tag{color:#f2a541}
 #install{position:fixed;right:12px;bottom:70px;z-index:2}
-@media(max-width:600px){#app{grid-template-columns:110px 1fr}}
+@media(max-width:600px){#app{grid-template-columns:52px 100px 1fr}}
+nav{background:#061110;padding:8px 6px;display:flex;flex-direction:column;gap:8px;overflow:auto}nav button{padding:0;height:44px;flex:none;border-radius:50%}nav .on{background:#f2a541;color:#10201f;border-radius:14px}
 </style></head><body>
 <form id="login"><h1>Huddle</h1><input id="nm" placeholder="Display name (new accounts)" maxlength="24"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" minlength="6" required><button class="go">Sign in</button><button type="button" id="up">Create account</button></form>
-<div id="app" hidden><aside><b>Channels</b><div id="chs" style="display:contents"></div><button id="nc">＋ New channel</button><small id="on"></small><button id="out">Sign out</button></aside>
+<div id="app" hidden><nav><div id="srv" style="display:contents"></div><button id="ns" title="Create a server">＋</button><button id="js" title="Join with a code">⇥</button></nav><aside><b id="sname"></b><button id="inv">Invite code</button><div id="chs" style="display:contents"></div><button id="nc">＋ New channel</button><small id="on"></small><button id="out">Sign out</button></aside>
 <main><header><b id="title"></b><input id="find" placeholder="Search"></header><div id="msgs"></div><small id="typing" style="padding:0 12px;min-height:18px"></small><footer><input id="txt" placeholder="Message" maxlength="1000"><button class="go" id="send">Send</button></footer></main></div>
 <button id="install" class="go">⬇ Download</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const sb=supabase.createClient('https://yellzayqojhmlupkjjhd.supabase.co','sb_publishable_fGvSkgazU4HBBx_zhKzvJg_iYvqwKcA');
-const $=id=>document.getElementById(id);let me,ch,room,msgs=[];
+const $=id=>document.getElementById(id);let me,ch,room,srv,msgs=[];
 const owner=()=>me.email==='marshallarends361@gmail.com';
 const el=(t,text,f)=>{const e=document.createElement(t);e.textContent=text;if(f)e.onclick=f;return e};
 const check=({data,error})=>{if(error){alert(error.message);throw error}return data};
@@ -26,23 +27,30 @@ function draw(){const q=$('find').value.toLowerCase(),box=$('msgs');box.textCont
 for(const m of msgs.filter(m=>(m.name+' '+m.body).toLowerCase().includes(q))){const d=el('div','');d.className='m';const n=el('b',m.name+(m.is_owner?' ★ Owner':''));if(m.is_owner)n.className='tag';
 d.append(n,el('small',new Date(m.created_at).toLocaleString()));
 if(m.user_id===me.id)d.append(el('button','Edit',async()=>{const body=prompt('Edit message',m.body);if(body?.trim()){check(await sb.from('messages').update({body}).eq('id',m.id));load()}}));
-if(m.user_id===me.id||owner())d.append(el('button','Delete',async()=>{check(await sb.from('messages').delete().eq('id',m.id));load()}));
+if(m.user_id===me.id||owner()||srv.owner_id===me.id)d.append(el('button','Delete',async()=>{check(await sb.from('messages').delete().eq('id',m.id));load()}));
 d.append(el('div',m.body));box.append(d)}box.scrollTop=box.scrollHeight}
-async function load(){const id=ch.id,data=check(await sb.from('messages').select().eq('channel_id',id).order('created_at',{ascending:false}).limit(100));if(id!==ch.id)return;msgs=data.reverse();draw()}
-async function channels(){const list=check(await sb.from('channels').select().order('id'));ch=list.find(c=>c.id===ch?.id)||list[0];$('chs').textContent='';
-for(const c of list){const b=el('button','# '+c.name,()=>{ch=c;channels()});if(c.id===ch.id)b.className='on';$('chs').append(b)}$('title').textContent='# '+ch.name;load()}
-let last=0,hide;
-async function enter(user){me=user;$('login').hidden=true;$('app').hidden=false;const name=me.user_metadata.name||'Member';
-room=sb.channel('huddle',{config:{presence:{key:me.id}}})
-.on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>load())
+async function load(){if(!ch){msgs=[];return draw()}const id=ch.id,data=check(await sb.from('messages').select().eq('channel_id',id).order('created_at',{ascending:false}).limit(100));if(id!==ch?.id)return;msgs=data.reverse();draw()}
+async function channels(){const list=srv?check(await sb.from('channels').select().eq('server_id',srv.id).order('id')):[];ch=list.find(c=>c.id===ch?.id)||list[0];$('chs').textContent='';
+for(const c of list){const b=el('button','# '+c.name,()=>{ch=c;channels()});if(c.id===ch.id)b.className='on';$('chs').append(b)}$('title').textContent=ch?'# '+ch.name:'Create or join a server';load()}
+async function servers(pick){const list=check(await sb.from('servers').select().order('id'));srv=list.find(x=>x.id===(pick??srv?.id))||list[0];$('srv').textContent='';
+for(const x of list){const b=el('button',x.name.slice(0,2).toUpperCase(),()=>servers(x.id));b.title=x.name;if(x.id===srv.id)b.className='on';$('srv').append(b)}
+$('sname').textContent=srv?srv.name:'';$('inv').hidden=!srv;$('nc').hidden=!srv||srv.owner_id!==me.id;connect();channels()}
+let last=0,hide,joined;
+function connect(){if(joined===srv?.id)return;joined=srv?.id;if(room)sb.removeChannel(room);room=null;$('on').textContent='';if(!srv)return;const name=me.user_metadata.name||'Member';
+const r=room=sb.channel('huddle-'+srv.code,{config:{presence:{key:me.id}}});
+r.on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>load())
 .on('postgres_changes',{event:'*',schema:'public',table:'channels'},()=>channels())
-.on('presence',{event:'sync'},()=>$('on').textContent=Object.keys(room.presenceState()).length+' online')
-.on('broadcast',{event:'typing'},({payload})=>{if(payload.ch!==ch.id)return;$('typing').textContent=payload.name+' is typing…';clearTimeout(hide);hide=setTimeout(()=>$('typing').textContent='',2000)})
-.subscribe(s=>{if(s==='SUBSCRIBED')room.track({name})});
-$('txt').oninput=()=>{if(Date.now()-last>1500){last=Date.now();room.send({type:'broadcast',event:'typing',payload:{name,ch:ch.id}})}};channels()}
-async function send(){const body=$('txt').value.trim();if(!body)return;$('txt').value='';check(await sb.from('messages').insert({channel_id:ch.id,body}));load()}
+.on('presence',{event:'sync'},()=>$('on').textContent=Object.keys(r.presenceState()).length+' online')
+.on('broadcast',{event:'typing'},({payload})=>{if(payload.ch!==ch?.id)return;$('typing').textContent=payload.name+' is typing…';clearTimeout(hide);hide=setTimeout(()=>$('typing').textContent='',2000)})
+.subscribe(st=>{if(st==='SUBSCRIBED')r.track({name})});
+$('txt').oninput=()=>{if(ch&&Date.now()-last>1500){last=Date.now();r.send({type:'broadcast',event:'typing',payload:{name,ch:ch.id}})}}}
+function enter(user){me=user;$('login').hidden=true;$('app').hidden=false;servers()}
+$('ns').onclick=async()=>{const n=prompt('Server name')?.trim();if(n)servers(check(await sb.rpc('create_server',{n})))};
+$('js').onclick=async()=>{const c=prompt('Invite code')?.trim();if(c)servers(check(await sb.rpc('join_server',{c})))};
+$('inv').onclick=()=>prompt('Share this invite code:',srv.code);
+async function send(){const body=$('txt').value.trim();if(!body||!ch)return;$('txt').value='';check(await sb.from('messages').insert({channel_id:ch.id,body}));load()}
 $('send').onclick=send;$('txt').onkeydown=e=>{if(e.key==='Enter')send()};$('find').oninput=draw;
-$('nc').onclick=async()=>{const name=prompt('Channel name')?.trim();if(name){check(await sb.from('channels').insert({name}));channels()}};
+$('nc').onclick=async()=>{const name=prompt('Channel name')?.trim();if(name){check(await sb.from('channels').insert({name,server_id:srv.id}));channels()}};
 $('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('login').onsubmit=async e=>{e.preventDefault();enter(check(await sb.auth.signInWithPassword({email:$('em').value,password:$('pw').value})).user)};
 $('up').onclick=async()=>{if(!$('login').reportValidity())return;const d=check(await sb.auth.signUp({email:$('em').value,password:$('pw').value,options:{data:{name:$('nm').value.trim()||'Member'},emailRedirectTo:location.origin+location.pathname}}));d.session?enter(d.user):alert('Check your email to confirm, then sign in.')};
