@@ -1,0 +1,305 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --page-bg: #0d1628;
+  --card-bg: #1d283a;
+  --field-bg: #0f192a;
+  --field-border: #29364a;
+  --text: #f7f9fc;
+  --muted: #9aa7bb;
+  --placeholder: #77849a;
+  --blue: #3f8bf7;
+  --blue-hover: #5598f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: min(720px, calc(100vw - 48px));
+  min-height: 662px;
+  padding: 33px 64px 28px;
+  border-radius: 22px;
+  background: var(--card-bg);
+  box-shadow: 0 28px 80px rgba(2, 8, 18, .16);
+  text-align: center;
+}
+
+.brand-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: #397fe8;
+  color: #fff;
+  box-shadow: 0 8px 25px rgba(57, 127, 232, .14);
+}
+
+.brand-icon svg {
+  width: 38px;
+  height: 38px;
+}
+
+.card-header h1 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.15;
+  letter-spacing: -1.3px;
+  font-weight: 750;
+}
+
+.card-header p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.google-button {
+  width: 100%;
+  height: 60px;
+  margin-top: 61px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: #29364b;
+  color: #f8fafc;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.google-button:hover {
+  background: #314057;
+  border-color: #3b4a61;
+}
+
+.google-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.divider {
+  position: relative;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  color: #8794a8;
+  font-size: 14px;
+  text-transform: lowercase;
+}
+
+.divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: #29364a;
+}
+
+.divider span {
+  position: relative;
+  z-index: 1;
+  padding: 0 16px;
+  background: var(--card-bg);
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.field {
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+.field label,
+.label-row a {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 650;
+}
+
+.field label {
+  display: block;
+  margin: 0 0 8px;
+  color: #f2f5f9;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.label-row label {
+  margin: 0;
+}
+
+a {
+  color: #55a1ff;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #7ab5ff;
+  text-decoration: underline;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.field-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  color: #77859a;
+  pointer-events: none;
+}
+
+.field input {
+  width: 100%;
+  height: 58px;
+  padding: 0 18px 0 48px;
+  border: 1px solid var(--field-border);
+  border-radius: 9px;
+  outline: none;
+  background: var(--field-bg);
+  color: var(--text);
+  font-size: 16px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.field input::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+.field input:focus {
+  border-color: #4a86d7;
+  box-shadow: 0 0 0 3px rgba(74, 134, 215, .12);
+}
+
+.form-message {
+  min-height: 0;
+  height: 0;
+  margin: 0;
+  color: #ff9e9e;
+  font-size: 13px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.form-message.visible {
+  height: 20px;
+  margin: -6px 0 2px;
+}
+
+.login-button {
+  width: 100%;
+  height: 52px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .15s ease, transform .08s ease;
+}
+
+.login-button:hover {
+  background: var(--blue-hover);
+}
+
+.login-button:active {
+  transform: translateY(1px);
+}
+
+.signup-copy {
+  margin: 40px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  text-align: center;
+}
+
+@media (max-height: 760px) {
+  .login-card {
+    min-height: 620px;
+    padding-top: 24px;
+  }
+
+  .brand-icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 18px;
+  }
+
+  .google-button {
+    margin-top: 42px;
+  }
+
+  .signup-copy {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .login-shell {
+    align-items: start;
+    padding: 16px;
+  }
+
+  .login-card {
+    width: 100%;
+    min-height: calc(100vh - 32px);
+    padding: 32px 24px 24px;
+  }
+
+  .card-header h1 {
+    font-size: 32px;
+  }
+
+  .google-button {
+    margin-top: 48px;
+  }
+}
